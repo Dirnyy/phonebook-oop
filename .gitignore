@@ -1,0 +1,5 @@
+/build*/
+/cmake-build-*/
+*.tsv
+*.tsv.lock
+*.tsv.tmp*
