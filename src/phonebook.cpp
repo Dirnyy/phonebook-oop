@@ -108,6 +108,8 @@ std::vector<Contact> PhoneBook::search(const std::string& query, Field field, bo
     std::sort(result.begin(), result.end(), [field, descending](const Contact& a, const Contact& b) {
         if (field == Field::Id)
             return descending ? a.id > b.id : a.id < b.id;
+        if (field == Field::BirthDate && a.birthDate != b.birthDate)
+            return descending ? a.birthDate > b.birthDate : a.birthDate < b.birthDate;
         auto left = lower(fieldValue(a, field));
         auto right = lower(fieldValue(b, field));
         if (left == right)

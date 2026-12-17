@@ -57,7 +57,9 @@ void readContact(Contact& contact)
     readField("Имя", contact.name);
     readField("Отчество", contact.patronymic);
     readField("Адрес", contact.address);
-    readField("Дата рождения (ГГГГ-ММ-ДД)", contact.birthDate);
+    auto date = fieldValue(contact, Field::BirthDate);
+    readField("Дата рождения (ДД-ММ-ГГГГ)", date);
+    contact.birthDate = parseBirthDate(date);
     readField("Email", contact.email);
 
     if (!contact.phones.empty()) {

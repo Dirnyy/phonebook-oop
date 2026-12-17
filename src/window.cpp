@@ -54,7 +54,14 @@ ContactDialog::ContactDialog(Contact c, PhoneBook& book, QWidget* parent)
         edit->setObjectName("field" + QString::number(static_cast<int>(i)));
         form->addRow(labels.at(static_cast<int>(i)), edit);
     }
-    fields_[4]->setPlaceholderText("ГГГГ-ММ-ДД");
+    auto date = fields_[4];
+    date->setInputMask("00-00-0000;_");
+    date->setToolTip("ДД-ММ-ГГГГ. Введите 8 цифр без дефисов.");
+    // При щелчке в пустом поле начинаем ввод с дня.
+    connect(date, &QLineEdit::cursorPositionChanged, this, [date](int, int pos) {
+        if (pos > 0 && date->text() == "--")
+            date->setCursorPosition(0);
+    });
     fields_[5]->setPlaceholderText("ivan1@example.ru");
     box->addWidget(new QLabel("Телефоны *"));
     phones_ = new QTableWidget(0, 2);
@@ -127,7 +134,10 @@ void ContactDialog::submit()
         c.name = fields_[1]->text().toStdString();
         c.patronymic = fields_[2]->text().toStdString();
         c.address = fields_[3]->text().toStdString();
-        c.birthDate = fields_[4]->text().toStdString();
+        // Если дата не указана, Qt оставляет в поле только дефисы маски.
+        QString date = fields_[4]->text();
+        if (date != "--")
+            c.birthDate = parseBirthDate(date.toStdString());
         c.email = fields_[5]->text().toStdString();
         for (int i = 0; i < phones_->rowCount(); ++i) {
             auto type = qobject_cast<QComboBox*>(phones_->cellWidget(i, 0));
