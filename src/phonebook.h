@@ -7,6 +7,7 @@ public:
     explicit PhoneBook(Storage& storage);
 
     const std::vector<Contact>& list() const;
+    void reload();
     Contact get(long long id) const;
     long long add(Contact contact);
     void edit(Contact contact);
@@ -17,5 +18,5 @@ private:
     Storage& storage;
     BookData data;
     size_t findIndex(long long id) const;
-    void save(BookData& changes);
+    void save(BookData& changes, long long changedId);
 };
