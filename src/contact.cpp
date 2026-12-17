@@ -50,7 +50,7 @@ void checkDate(const std::string& date)
 
     static const std::regex pattern("[0-9]{4}-[0-9]{2}-[0-9]{2}");
     if (!std::regex_match(date, pattern))
-        throw std::invalid_argument("Введите дату в формате ГГГГ-ММ-ДД.");
+        throw std::invalid_argument("Неверный формат даты рождения в сохранённых данных.");
 
     int year = std::stoi(date.substr(0, 4));
     int month = std::stoi(date.substr(5, 2));
@@ -112,6 +112,23 @@ std::wstring lower(const std::string& value)
     return text;
 }
 
+std::string parseBirthDate(const std::string& input)
+{
+    std::string date = trim(input);
+    if (date.empty())
+        return {};
+
+    if (date.size() == 8) {
+        date.insert(4, "-");
+        date.insert(2, "-");
+    }
+    static const std::regex pattern("[0-9]{2}-[0-9]{2}-[0-9]{4}");
+    if (!std::regex_match(date, pattern))
+        throw std::invalid_argument("Введите дату в формате ДД-ММ-ГГГГ. Пример: 29-02-2000.");
+
+    return date.substr(6, 4) + "-" + date.substr(3, 2) + "-" + date.substr(0, 2);
+}
+
 void checkContact(Contact& contact)
 {
     checkName(contact.surname, "Фамилия");
@@ -147,7 +164,12 @@ std::string fieldValue(const Contact& contact, Field field)
     case Field::Name: return contact.name;
     case Field::Patronymic: return contact.patronymic;
     case Field::Address: return contact.address;
-    case Field::BirthDate: return contact.birthDate;
+    case Field::BirthDate: {
+        const auto& date = contact.birthDate;
+        if (date.empty())
+            return {};
+        return date.substr(8, 2) + "-" + date.substr(5, 2) + "-" + date.substr(0, 4);
+    }
     case Field::Email: return contact.email;
     case Field::Phones: {
         std::string result;

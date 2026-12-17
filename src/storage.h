@@ -10,7 +10,7 @@ struct BookData {
 class Storage {
 public:
     virtual BookData load() = 0;
-    virtual void save(const BookData& data) = 0;
+    virtual void save(const BookData& data, long long changedId) = 0;
     virtual ~Storage() = default;
 };
 
@@ -22,7 +22,7 @@ public:
     FileStorage& operator=(const FileStorage&) = delete;
 
     BookData load() override;
-    void save(const BookData& data) override;
+    void save(const BookData& data, long long) override;
 
 private:
     std::string filename;

@@ -93,7 +93,7 @@ BookData FileStorage::load()
     return data;
 }
 
-void FileStorage::save(const BookData& data)
+void FileStorage::save(const BookData& data, long long)
 {
     // Заменяем старый файл только после успешной записи всех строк.
     std::string temp = filename + ".tmpXXXXXX";
